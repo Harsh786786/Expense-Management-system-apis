@@ -1,4 +1,4 @@
-package com.personal.expense_api.DataLoader;
+package com.personal.expense_api.dataLoader;
 
 import java.util.List;
 
@@ -22,10 +22,7 @@ public class CategoryDataLoader implements CommandLineRunner {
         List<String> defaultNames = List.of("Food", "Health", "Travel", "Shopping", "Bills");
 
         for (String name : defaultNames) {
-            categoryRepository.findByName(name).orElseGet(() -> {
-                Category category = new Category(name, true);
-                return categoryRepository.save(category);
-            });
+            categoryRepository.findByName(name).orElseGet(() -> categoryRepository.save(new Category(name, true)));
         }
     }
 }
