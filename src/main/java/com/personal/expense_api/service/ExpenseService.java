@@ -1,5 +1,7 @@
 package com.personal.expense_api.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -12,6 +14,7 @@ import com.personal.expense_api.model.Expense;
 import com.personal.expense_api.model.User;
 import com.personal.expense_api.payload.ExpenseRequest;
 import com.personal.expense_api.payload.ExpenseResponse;
+import com.personal.expense_api.payload.ExpenseSummaryResponse;
 import com.personal.expense_api.repository.CategoryRepository;
 import com.personal.expense_api.repository.ExpenseRepository;
 import com.personal.expense_api.repository.UserRepository;
@@ -83,6 +86,22 @@ public class ExpenseService {
         expenseRepository.delete(expense);
     }
 
+    public ExpenseSummaryResponse getMonthlySummary(int month, int year, String userEmail) {
+        User user = getUserByEmail(userEmail);
+        
+        LocalDate startDate = LocalDate.of(year, month, 1);
+        LocalDate endDate = startDate.withDayOfMonth(startDate.lengthOfMonth());
+        
+        List<Expense> expenses = expenseRepository.findByUserIdAndExpenseDateBetween(
+            user.getId(), startDate, endDate);
+        
+        BigDecimal total = expenses.stream()
+            .map(Expense::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        return new ExpenseSummaryResponse(total.doubleValue(), month, year);
+    }
+
     private Expense getOwnedExpense(Long expenseId, String userEmail) {
         User user = getUserByEmail(userEmail);
         Expense expense = expenseRepository.findById(expenseId)
@@ -94,6 +113,8 @@ public class ExpenseService {
 
         return expense;
     }
+
+
 
     private User getUserByEmail(String email) {
         return userRepository.findByEmail(email)

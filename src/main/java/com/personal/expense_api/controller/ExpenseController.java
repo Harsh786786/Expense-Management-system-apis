@@ -12,10 +12,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.personal.expense_api.payload.ExpenseRequest;
 import com.personal.expense_api.payload.ExpenseResponse;
+import com.personal.expense_api.payload.ExpenseSummaryResponse;
 import com.personal.expense_api.service.ExpenseService;
 
 import jakarta.validation.Valid;
@@ -57,6 +59,13 @@ public class ExpenseController {
         expenseService.deleteExpense(id, getCurrentUserEmail());
         return ResponseEntity.ok("Expense deleted successfully");
     }
+
+    @GetMapping("/summary")
+    public ResponseEntity<ExpenseSummaryResponse> getMonthlySummary(
+        @RequestParam int month,
+        @RequestParam int year) {
+    return ResponseEntity.ok(expenseService.getMonthlySummary(month, year, getCurrentUserEmail()));
+}
 
     private String getCurrentUserEmail() {
         return SecurityContextHolder.getContext().getAuthentication().getName();
